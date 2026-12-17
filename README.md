@@ -51,8 +51,12 @@ js/
   data/korean.js    frázy pre „Kórejčinu na deň“
   group/avatar.js   kreslenie avatarov (SVG z jednoduchých tvarov)
   group/lightstick.js  kreslenie lightsticku a jeho efektov
+  dance/pose.js     kamera, MediaPipe, prepočet bodov tela na súradnice nezávislé od vzdialenosti
+  dance/moves.js    knižnica pohybov a porovnanie pózy
+  dance/figure.js   panáčik, ktorý pohyby predvádza
+  dance/game.js     tanečná hra: noty, hodnotenie, combo
   screens/          jednotlivé obrazovky (domov, beat lab, …)
-vendor/             (fáza 3) MediaPipe + model, stiahnuté lokálne
+vendor/mediapipe/   MediaPipe tasks-vision 0.10.35 + model pose_landmarker_lite (Apache 2.0)
 ```
 
 Každá obrazovka je modul `{ title, mount(el) }`, ktorý vráti upratovaciu funkciu
@@ -69,9 +73,59 @@ Otvor `js/data/korean.js` a na koniec poľa `PHRASES` pridaj riadok:
 `note` je nepovinné (môže byť `''`). Fráza dňa sa vyberá podľa dátumu, takže nová fráza
 sa automaticky zaradí do striedania.
 
+## Dance Practice
+
+- **📷 Tancovať s kamerou:** zhora padajú karty pohybov, keď dopadnú na čiaru, treba urobiť pohyb.
+  Hodnotí sa len pohyb a rytmus: **Perfect / Great / Good**, inak povzbudivé *Skoro! 💪*.
+- **🎯 Tréning pohybov:** jeden pohyb pred kamerou bez hudby, s ukazovateľom zhody v percentách.
+- **👆 Bez kamery:** panáčik tancuje a ťuká sa do rytmu (aj keď kamera alebo model nejde).
+- Rýchlosť 🐢 0.75× / 🎵 normálne / ⚡ 1.2×, tempo 90–130 BPM, kostra cez video sa dá vypnúť.
+- Pred prvým zapnutím kamery sa ukáže vysvetlenie, že obraz nikam neodchádza.
+
+MediaPipe (`@mediapipe/tasks-vision` 0.10.35) a model `pose_landmarker_lite.task` sú v `vendor/mediapipe/`
+(asi 27 MB). Načítajú sa až pri otvorení tanečnej sály a potom fungujú aj offline. Verzia 0.10.35 je
+zvolená zámerne: má aj variant bez SIMD pre staršie tablety. Knižnica však potrebuje **Chrome 85+**
+(Safari 14.1+). Na staršom prehliadači appka ponúkne režim bez kamery.
+
+**Testovanie bez kamery:** otvor `http://localhost:8000/?fakepose#/dance`. Namiesto kamery sa „telo“
+vyrobí z panáčika (dokonalá tanečníčka), takže sa dá prejsť celá hra. `?debug` ukáže uhly rúk.
+
 ## Ako pridať nový pohyb
 
-*(Doplní sa vo fáze 3 – Dance Practice.)*
+V `js/dance/moves.js` pridaj položku do poľa `MOVES`:
+
+```js
+{
+  id: 'airplane', name: 'Airplane', emoji: '✈️',
+  hint: 'Rozpaž ruky ako lietadlo.',
+  poses: [{
+    arms: { L: [0, 0], R: [0, 0] },              // uhly [rameno, predlaktie] pre panáčika
+    match: [{ seg: 'LUA' }, { seg: 'LFA' }, { seg: 'RUA' }, { seg: 'RFA' }],
+  }],
+},
+```
+
+- **Uhly** (v stupňoch) sa merajú od vodorovnej čiary smerom von od tela: `0` = do strany, `90` = hore,
+  `-90` = dole pozdĺž tela, `180` = cez telo na druhú stranu. `L` je ľavá strana tanečníčky
+  (v zrkadle na obrazovke vľavo). Nohy: `legs: { L: [stehno, lýtko] }`, náklon bokov: `lean`.
+- **`match`** hovorí, čo sa porovnáva s kamerou: segmenty `LUA/RUA` (rameno), `LFA/RFA` (predlaktie),
+  `LTH/RTH`, `LSH/RSH` (noha), alebo kontroly `handsTogether`, `handsAboveHead`, `handAboveHead`,
+  `handsBelowHead`, `handOnHip`, `lean`, `footOut`. Každá môže mať váhu `w` a toleranciu `tol: [plný bod, nula]`.
+  Časti s `w ≥ 1` sú hlavné: keď niektorá vôbec nesedí, skóre výrazne klesne.
+- Viac kľúčových póz (napr. Wave) = viac položiek v `poses`, vyhodnocujú sa na po sebe idúcich dobách.
+- `mirrorOk: true` = pohyb sa smie spraviť ľavou aj pravou rukou.
+- Pohyb pridaj aj do `DEFAULT_CHOREO` v `js/dance/game.js`, ak má byť v hre.
+
+Rýchla kontrola: v konzole prehliadača na stránke appky sa dá vypísať, ako veľmi sa pohyby navzájom
+zamieňajú (každý by mal sám so sebou dávať ~1.00 a s ostatnými menej ako 0.42):
+
+```js
+const M = await import('/js/dance/moves.js'); const F = await import('/js/dance/figure.js');
+M.MOVES.map(a => a.id + ': ' + M.MOVES.map(b => Math.max(...M.moveVariants(b).flat()
+  .map(p => M.scorePose(F.joints(a.poses[0]), p).score)).toFixed(2)).join(' '));
+```
+
+Hranice hodnotení (Perfect od 0.78, Great od 0.6, Good od 0.42) sú v `GRADES` v `js/dance/game.js`.
 
 ## Ako pridať nový štýl beatu
 
@@ -110,7 +164,7 @@ Farby sa pridávajú do polí `HAIR_COLORS`, `SKIN_TONES`, `OUTFIT_COLORS`.
 
 - [x] Fáza 1 – kostra, štýl, PWA, domov s Kórejčinou na deň, ukladanie, beaty + tap tempo
 - [x] Fáza 2 – Moja skupina (avatary, fandom, lightstick)
-- [ ] Fáza 3 – Dance Practice MVP
+- [x] Fáza 3 – Dance Practice MVP (čaká na vyskúšanie s kamerou na tablete)
 - [ ] Fáza 4 – Choreo tvorca
 - [ ] Fáza 5 – Vocal Studio
 - [ ] Fáza 6 – Comeback Show, ocenenia, photocards

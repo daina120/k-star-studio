@@ -30,6 +30,14 @@ const DEFAULT_STATE = {
     lastLearnedDay: null, // deň (YYYY-MM-DD), kedy bola fráza dňa označená ako naučená
     learnedCount: 0,
   },
+  dance: {
+    privacyOk: false,     // už videla vysvetlenie o kamere
+    skeleton: true,       // kresliť kostru cez video
+    speed: 'normal',      // slow / normal / fast
+    bpm: 110,
+    best: 0,              // najlepšie skóre
+    plays: 0,
+  },
   choreos: [],            // fáza 4
   photocards: [],         // fáza 6
   awards: [],             // fáza 6

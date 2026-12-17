@@ -876,3 +876,332 @@ input[type="range"]::-moz-range-thumb {
   0%, 100% { transform: rotate(-10deg); }
   50% { transform: rotate(10deg); }
 }
+
+/* =========================================================
+   Fáza 3 – Dance Practice
+   ========================================================= */
+
+/* Panáčik */
+.figure { display: block; overflow: visible; }
+.fig line {
+  stroke: var(--teal);
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+.fig .fig-head { fill: rgba(255, 110, 199, 0.25); stroke: var(--pink); stroke-width: 8; }
+.fig .fig-hand { fill: #fff; }
+.coach-fig { width: 100%; height: 100%; filter: drop-shadow(0 0 10px rgba(63, 243, 224, 0.8)); }
+.mini-fig { width: 100%; height: 110px; }
+.mini-fig .fig line { stroke-width: 13; }
+.note-fig { width: 56px; height: 66px; flex: none; }
+.note-fig .fig line { stroke-width: 15; }
+
+/* Menu */
+.dance-menu { display: grid; gap: 18px; }
+@media (min-width: 900px) {
+  .dance-menu { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: start; }
+}
+.dance-intro .field-label b { color: var(--teal); }
+.dance-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.dance-actions .btn { flex: 1 1 220px; font-size: 1.2rem; min-height: 64px; }
+.best-line { margin: 0; font-weight: 800; color: var(--yellow); }
+.warn-box {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-s);
+  background: rgba(255, 224, 102, 0.12);
+  border: 1px solid rgba(255, 224, 102, 0.4);
+  font-weight: 700;
+}
+.move-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+}
+.move-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border-radius: var(--radius-m);
+  border: 2px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.05);
+  transition: transform 0.12s, border-color 0.2s;
+}
+.move-card:active { transform: scale(0.95); }
+.move-card:not(:disabled):hover { border-color: var(--teal); }
+.move-card:disabled { opacity: 0.6; cursor: default; }
+.move-name { font-weight: 900; font-size: 0.95rem; text-align: center; }
+
+/* Súkromie, načítanie, výsledky */
+.privacy-card, .loading-card, .results-card {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.privacy-card h2, .results-card h2 { margin: 0; font-size: 1.7rem; font-weight: 900; }
+.privacy-card p { margin: 0; }
+.privacy-card .big-emoji { font-size: 4rem; }
+.privacy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  font-size: 1.1rem;
+}
+.loading-card { min-height: 40vh; justify-content: center; font-size: 1.2rem; font-weight: 800; }
+.loading-card p { margin: 0; }
+.spinner {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 6px solid rgba(255, 255, 255, 0.15);
+  border-top-color: var(--pink);
+  border-right-color: var(--teal);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.stars { font-size: 3rem; letter-spacing: 6px; }
+.star-off { opacity: 0.2; filter: grayscale(1); }
+.new-best { margin: 0; font-weight: 900; color: var(--yellow); font-size: 1.2rem; }
+.result-score {
+  font-size: clamp(2.6rem, 9vw, 4rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--pink), var(--teal));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.result-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; font-weight: 800; }
+.result-grid b { font-size: 1.3rem; margin-left: 4px; }
+.fans-won { margin: 0; font-size: 1.4rem; font-weight: 900; color: var(--pink-soft); }
+
+/* Farby hodnotení */
+.grade-perfect { color: var(--yellow); }
+.grade-great { color: var(--teal); }
+.grade-good { color: var(--pink-soft); }
+.grade-miss { color: var(--purple-soft); }
+
+/* Pódium */
+.dance-stage {
+  position: relative;
+  height: min(66vh, 620px);
+  min-height: 330px;
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(166, 107, 255, 0.35), transparent 60%),
+    rgba(11, 6, 24, 0.85);
+}
+/* zrkadlo: video aj kostra otočené zľava doprava */
+.cam-box { position: absolute; inset: 0; transform: scaleX(-1); }
+.cam-box video, .cam-box canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tap-mode .cam-box { display: none; }
+
+.coach {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: clamp(110px, 24%, 200px);
+  height: clamp(150px, 42%, 270px);
+  padding: 10px 6px 4px;
+  border-radius: var(--radius-m);
+  background: rgba(20, 10, 46, 0.7);
+  border: 1px solid rgba(63, 243, 224, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.coach > div:first-child { flex: 1; width: 100%; min-height: 0; }
+.coach-name { min-height: 1.4em; font-weight: 900; font-size: 0.95rem; text-align: center; }
+.tap-mode .coach, .training .coach {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 16px;
+  width: min(46%, 330px);
+  height: 78%;
+  background: transparent;
+  border: none;
+}
+.tap-mode .coach-name, .training .coach-name { font-size: 1.4rem; }
+/* pri tréningu s kamerou je panáčik vpravo, aby nezakrýval ju */
+.training .coach {
+  left: auto;
+  right: 12px;
+  transform: none;
+  width: clamp(120px, 26%, 220px);
+  height: 60%;
+  background: rgba(20, 10, 46, 0.7);
+  border: 1px solid rgba(63, 243, 224, 0.4);
+  border-radius: var(--radius-m);
+}
+.training .lane, .training .dance-hud { display: none; }
+
+.lane {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  bottom: 12px;
+  width: clamp(116px, 19%, 170px);
+  border-radius: var(--radius-m);
+  background: linear-gradient(180deg, rgba(20, 10, 46, 0.2), rgba(20, 10, 46, 0.75));
+  border: 1px solid var(--card-border);
+  overflow: hidden;
+}
+.hitline {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 82%;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 3px;
+  background: var(--pink);
+  box-shadow: 0 0 16px var(--pink), 0 0 30px var(--fandom);
+}
+.note-card {
+  position: absolute;
+  left: 50%;
+  width: 90%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 4px;
+  border-radius: var(--radius-s);
+  background: linear-gradient(135deg, rgba(255, 110, 199, 0.85), rgba(166, 107, 255, 0.85));
+  font-weight: 900;
+  font-size: 0.8rem;
+  text-align: center;
+  line-height: 1.15;
+  will-change: top;
+}
+.note-card .fig line { stroke: #fff; }
+.note-card.now { box-shadow: 0 0 22px var(--yellow); outline: 3px solid var(--yellow); }
+
+.dance-hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(20, 10, 46, 0.7);
+}
+.hud-score { font-size: 1.6rem; font-weight: 900; line-height: 1; }
+.hud-score small { display: block; font-size: 0.7rem; letter-spacing: 0.15em; color: var(--text-dim); }
+.hud-combo { font-weight: 900; color: var(--yellow); }
+.hud-combo:empty { display: none; }
+.dance-ls { width: 30px; }
+.dance-ls.beat { animation: ls-beat 0.25s ease-out; }
+@keyframes ls-beat { 50% { transform: scale(1.25) rotate(-8deg); } }
+
+.judge, .countdown {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  transform: translate(-50%, -50%);
+  font-weight: 900;
+  font-size: clamp(2.2rem, 7vw, 3.6rem);
+  text-shadow: 0 0 18px currentColor, 0 3px 0 rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: 0;
+}
+.judge.show.pop { animation: judge-pop 0.9s ease-out forwards; }
+@keyframes judge-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  30% { transform: translate(-50%, -50%) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -70%) scale(1); }
+}
+.countdown { top: 50%; font-size: clamp(4rem, 16vw, 8rem); color: var(--teal); }
+.countdown.show.pop { animation: count-pop 0.5s ease-out forwards; }
+@keyframes count-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+  30% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.stage-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  max-width: 70%;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(20, 10, 46, 0.85);
+  font-weight: 800;
+  text-align: center;
+}
+.stage-hint:empty { display: none; }
+.training .stage-hint { left: 30%; }
+.debug-box {
+  position: absolute;
+  top: 70px;
+  left: 12px;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.6);
+  font: 12px/1.3 monospace;
+}
+
+.dance-controls { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.dance-tap { min-height: 110px; }
+
+/* Tréning */
+.meter {
+  position: relative;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--card-border);
+  overflow: hidden;
+}
+.meter-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--purple);
+  transition: width 0.1s linear, background 0.2s;
+}
+.meter-fill.grade-perfect { background: linear-gradient(90deg, var(--pink), var(--yellow)); box-shadow: 0 0 20px var(--yellow); }
+.meter-fill.grade-great { background: linear-gradient(90deg, var(--purple), var(--teal)); }
+.meter-fill.grade-good { background: var(--pink); }
+.meter-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.2rem;
+}
+.train-hint { margin: 0; text-align: center; font-weight: 800; font-size: 1.1rem; }
+.train-chips { justify-content: center; }
+
+@media (max-width: 600px) {
+  .lane { width: 96px; }
+  .note-fig { width: 40px; height: 48px; }
+  .coach { width: 96px; height: 140px; }
+}

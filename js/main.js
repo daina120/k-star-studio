@@ -13,17 +13,13 @@ import { beatEngine } from './audio/beats.js';
 import homeScreen from './screens/home.js';
 import beatLabScreen from './screens/beatlab.js';
 import groupScreen from './screens/group.js';
+import danceScreen from './screens/dance.js';
 import { comingSoon } from './screens/placeholder.js';
 
 const ROUTES = {
   home: homeScreen,
   group: groupScreen,
-  dance: comingSoon({
-    title: 'Dance Practice',
-    emoji: '💃',
-    text: 'Tancuj pred kamerou ako v tanečnej sále so zrkadlom a zbieraj Perfect a combo!',
-    phase: 3,
-  }),
+  dance: danceScreen,
   vocal: comingSoon({
     title: 'Vocal Studio',
     emoji: '🎤',
