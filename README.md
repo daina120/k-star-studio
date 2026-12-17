@@ -4,7 +4,7 @@ Webová appka pre malú k-pop hviezdu: vlastná skupina, tanec pred kamerou, spe
 Čisté HTML + CSS + JavaScript (ES moduly), bez frameworku a bez inštalácie.
 
 **Súkromie:** všetko beží len v prehliadači. Žiadny server, účty, chat, reklamy ani analytika.
-Dáta sú uložené v `localStorage` tohto zariadenia. Kamera a mikrofón (neskoršie fázy) sa spracúvajú
+Dáta sú uložené v `localStorage` tohto zariadenia. Kamera a mikrofón sa spracúvajú
 výlučne lokálne, obraz ani zvuk nikdy neopustia zariadenie.
 
 ## Ako spustiť
@@ -56,6 +56,9 @@ js/
   dance/figure.js   panáčik, ktorý pohyby predvádza
   dance/game.js     tanečná hra: noty, hodnotenie, combo
   dance/choreo.js   choreo tvorca: ukladanie choreografií a editor časovej osi
+  audio/pitch.js    mikrofón, detekcia výšky tónu, záznam
+  vocal/melodies.js melódie a hodnotenie spevu
+  vocal/effects.js  efekty, prehrávanie, uloženie WAV
   screens/          jednotlivé obrazovky (domov, beat lab, …)
 vendor/mediapipe/   MediaPipe tasks-vision 0.10.35 + model pose_landmarker_lite (Apache 2.0)
 ```
@@ -102,6 +105,31 @@ zvolená zámerne: má aj variant bez SIMD pre staršie tablety. Knižnica však
 
 **Testovanie bez kamery:** otvor `http://localhost:8000/?fakepose#/dance`. Namiesto kamery sa „telo“
 vyrobí z panáčika (dokonalá tanečníčka), takže sa dá prejsť celá hra. `?debug` ukáže uhly rúk.
+
+## Vocal Studio
+
+- **🎵 Spievanie:** 6 krátkych originálnych melódií (5–7 tónov). ▶ Vypočuť zahrá vzor, 🎤 Spievať
+  odpočíta 3-2-1 a melódia beží ako čiary. Hlas je svietiaca bodka na čiare „teraz“. Každý tón dostane
+  Perfect / Great / Good / Skoro, na konci je presnosť v % a fanúšikovia. Spev o oktávu vyššie či nižšie
+  sa ráta ako správny. Melódia sa dá posunúť ⬇️ nižšie / ⬆️ vyššie (o 4 poltóny), aby sedela hlasu.
+- **🎙️ Nahrávanie:** max. 30 s, efekty 🏔️ Ozvena, 🏟️ Koncertná sála, 🤖 Robot, 🐿️ Veverička, 🐻 Medveď.
+  💾 Uložiť vyrobí súbor WAV s efektom a ponúkne ho na stiahnutie do zariadenia. Inak nahrávka zmizne
+  pri odchode z obrazovky, nikam sa neposiela.
+- Výška tónu sa zisťuje autokoreláciou (variant YIN) v `js/audio/pitch.js`, bez knižníc.
+- **Testovanie bez mikrofónu:** `http://localhost:8000/?fakemic#/vocal` namiesto mikrofónu „spieva“
+  generovaný tón presne podľa melódie.
+
+### Ako pridať novú melódiu
+
+V `js/vocal/melodies.js` pridaj položku do `MELODIES`:
+
+```js
+{ id: 'moja', name: 'Moja melódia', emoji: '🌈', bpm: 84,
+  notes: [[60, 1], [62, 1], [64, 2], [62, 1], [60, 2]] },  // [MIDI tón, dĺžka v dobách]
+```
+
+MIDI 60 = c1 (stredné C), 62 = d1, 64 = e1, 65 = f1, 67 = g1, 69 = a1, 71 = h1, 72 = c2.
+Pre detský hlas je najpohodlnejší rozsah 60–72.
 
 ## Ako pridať nový pohyb
 
@@ -179,5 +207,5 @@ Farby sa pridávajú do polí `HAIR_COLORS`, `SKIN_TONES`, `OUTFIT_COLORS`.
 - [x] Fáza 2 – Moja skupina (avatary, fandom, lightstick)
 - [x] Fáza 3 – Dance Practice MVP (čaká na vyskúšanie s kamerou na tablete)
 - [x] Fáza 4 – Choreo tvorca
-- [ ] Fáza 5 – Vocal Studio
+- [x] Fáza 5 – Vocal Studio (mikrofón ešte treba vyskúšať na tablete)
 - [ ] Fáza 6 – Comeback Show, ocenenia, photocards

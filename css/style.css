@@ -1315,3 +1315,98 @@ input[type="range"]::-moz-range-thumb {
 }
 .preview-fig { flex: 1; width: 100%; min-height: 0; }
 .preview-stage .coach-name { font-size: 1.2rem; }
+
+/* =========================================================
+   Fáza 5 – Vocal Studio
+   ========================================================= */
+
+.vocal-layout { display: grid; gap: 18px; }
+@media (min-width: 980px) {
+  .vocal-layout { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
+}
+.best-pct { font-size: 0.8rem; color: var(--yellow); font-weight: 900; margin-left: 4px; }
+
+.sing-stage {
+  position: relative;
+  height: clamp(240px, 42vh, 380px);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(63, 243, 224, 0.14), transparent 50%),
+    rgba(11, 6, 24, 0.85);
+}
+.sing-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sing-stage .judge { top: 22%; font-size: clamp(1.8rem, 5vw, 2.6rem); }
+.pitch-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(20, 10, 46, 0.8);
+  font-weight: 900;
+  font-size: 1.1rem;
+}
+.pitch-pill:empty { display: none; }
+
+.sing-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.sing-result h3 { margin: 0; font-size: 1.5rem; font-weight: 900; }
+.sing-result .stars { font-size: 2.4rem; }
+.sing-result .result-score { font-size: clamp(2.2rem, 7vw, 3.2rem); }
+.note-grades { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font-size: 1.6rem; }
+.note-grades span { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.note-grades small { font-size: 0.8rem; font-weight: 900; }
+
+/* Nahrávanie */
+.record-card { align-items: center; }
+.rec-btn {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 77, 109, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 26px rgba(255, 77, 109, 0.45);
+  transition: transform 0.12s;
+}
+.rec-btn:active { transform: scale(0.94); }
+.rec-dot {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #ff4d6d;
+  transition: border-radius 0.2s, width 0.2s, height 0.2s;
+}
+.rec-btn.on { animation: rec-glow 1s ease-in-out infinite; }
+.rec-btn.on .rec-dot { width: 44px; height: 44px; border-radius: 10px; }
+@keyframes rec-glow { 50% { box-shadow: 0 0 46px rgba(255, 77, 109, 0.9); } }
+.rec-time { font-weight: 900; font-size: 1.15rem; text-align: center; min-height: 1.5em; }
+.level {
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.level-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--teal), var(--pink));
+  transition: width 0.08s linear;
+}
+.wave {
+  width: 100%;
+  height: 110px;
+  border-radius: var(--radius-s);
+  background: rgba(11, 6, 24, 0.6);
+  display: block;
+}

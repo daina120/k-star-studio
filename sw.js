@@ -5,7 +5,7 @@
 // Pri zmene zoznamu súborov zvýš CACHE_VERSION.
 // =========================================================
 
-const CACHE_VERSION = 'kstar-v5';
+const CACHE_VERSION = 'kstar-v6';
 
 // Základ appky – uloží sa hneď pri inštalácii, aby fungovala offline
 // aj keď niektorú obrazovku ešte nikto neotvoril.
@@ -36,6 +36,10 @@ const APP_SHELL = [
   './js/dance/game.js',
   './js/dance/pose.js',
   './js/dance/choreo.js',
+  './js/screens/vocal.js',
+  './js/audio/pitch.js',
+  './js/vocal/melodies.js',
+  './js/vocal/effects.js',
   // vendor/ (MediaPipe ~27 MB) sa neukladá hneď – uloží sa pri prvom
   // otvorení Dance Practice (network-first ukladá každú úspešnú odpoveď).
 ];

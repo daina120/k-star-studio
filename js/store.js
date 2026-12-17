@@ -39,6 +39,13 @@ const DEFAULT_STATE = {
     plays: 0,
     choreoId: 'default',  // ktorá choreografia sa tancuje
   },
+  vocal: {
+    privacyOk: false,     // už videla vysvetlenie o mikrofóne
+    melodyId: 'stars',
+    transpose: 0,         // -4 nižšie, 0, +4 vyššie (poltóny)
+    guide: false,         // hrať melódiu aj počas spevu (so slúchadlami)
+    best: {},             // najlepšia presnosť v % pre každú melódiu
+  },
   // vlastné choreografie: { id, name, bars, moves: [id pohybu alebo null na každý takt], best }
   choreos: [],
   photocards: [],         // fáza 6

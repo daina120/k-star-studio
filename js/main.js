@@ -14,18 +14,14 @@ import homeScreen from './screens/home.js';
 import beatLabScreen from './screens/beatlab.js';
 import groupScreen from './screens/group.js';
 import danceScreen from './screens/dance.js';
+import vocalScreen from './screens/vocal.js';
 import { comingSoon } from './screens/placeholder.js';
 
 const ROUTES = {
   home: homeScreen,
   group: groupScreen,
   dance: danceScreen,
-  vocal: comingSoon({
-    title: 'Vocal Studio',
-    emoji: '🎤',
-    text: 'Spievaj melódie, traf svietiacu bodku a nahraj sa s efektmi.',
-    phase: 5,
-  }),
+  vocal: vocalScreen,
   show: comingSoon({
     title: 'Comeback Show',
     emoji: '🏆',
