@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>K-Star Studio</title>
+  <meta name="description" content="Staň sa k-pop idolom: tvoja skupina, tanec, spev a fanúšikovia.">
+  <meta name="theme-color" content="#140a2e">
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="K-Star">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Pódiové pozadie: svetelné lúče + trblietky (čisto dekoratívne) -->
+  <div class="stage-bg" aria-hidden="true">
+    <div class="beam beam-1"></div>
+    <div class="beam beam-2"></div>
+    <div class="beam beam-3"></div>
+    <div class="sparkles" id="sparkles"></div>
+  </div>
+
+  <div id="app">
+    <!-- Horná lišta (na domovskej obrazovke skrytá) -->
+    <header class="topbar" id="topbar" hidden>
+      <button class="btn-back" id="btn-back" type="button" aria-label="Späť na domov">
+        <span aria-hidden="true">←</span> Domov
+      </button>
+      <h1 class="topbar-title" id="topbar-title"></h1>
+      <div class="fan-pill" id="topbar-fans" title="Fanúšikovia">💜 0</div>
+    </header>
+
+    <main id="screen" class="screen" tabindex="-1"></main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <noscript>K-Star Studio potrebuje zapnutý JavaScript.</noscript>
+
+  <!-- Núdzové hlásenie chýb priamo na obrazovke (na tablete nie sú vývojárske nástroje).
+       Obyčajný skript, aby fungoval aj v prehliadači, ktorý nezvládne moduly. -->
+  <script>
+    (function () {
+      function showError(text) {
+        var box = document.getElementById('boot-error');
+        if (!box) {
+          box = document.createElement('pre');
+          box.id = 'boot-error';
+          box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99;max-height:45vh;overflow:auto;' +
+            'margin:0;padding:12px;border-radius:12px;background:#2b0b1e;color:#ffd6ec;border:2px solid #ff6ec7;' +
+            'font:14px/1.4 monospace;white-space:pre-wrap;';
+          box.textContent = '⚠️ Appka narazila na chybu. Odfoť alebo opíš tento text:\n' +
+            'Prehliadač: ' + navigator.userAgent + '\n';
+          document.body.appendChild(box);
+        }
+        box.textContent += '\n• ' + text;
+      }
+      window.addEventListener('error', function (e) {
+        // chyba načítania súboru (skript, obrázok…) – nemá message, ale má src/href
+        var t = e.target;
+        if (t && t !== window && (t.src || t.href)) {
+          showError('Nepodarilo sa načítať súbor: ' + (t.src || t.href));
+          return;
+        }
+        var where = e.filename ? ' (' + e.filename.split('/').slice(-2).join('/') + ':' + e.lineno + ')' : '';
+        showError((e.message || 'Neznáma chyba pri načítaní súboru') + where);
+      }, true);
+      window.addEventListener('unhandledrejection', function (e) {
+        showError('Promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+      });
+      // ak sa do 5 s nič nevykreslí, appka sa nespustila
+      setTimeout(function () {
+        var screen = document.getElementById('screen');
+        if (screen && !screen.children.length) showError('Obrazovka sa nevykreslila (JavaScript sa nespustil).');
+      }, 5000);
+    })();
+  </script>
+  <script nomodule>
+    document.getElementById('screen').innerHTML =
+      '<p style="padding:24px;font-size:1.2rem">😢 Tento prehliadač je príliš starý. Aktualizuj prosím Chrome alebo Safari.</p>';
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
