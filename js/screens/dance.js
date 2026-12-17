@@ -14,18 +14,16 @@ import { getState, update, addFans } from '../store.js';
 import { esc, toast, formatNumber } from '../ui/ui.js';
 import { beatEngine } from '../audio/beats.js';
 import { lightstickHTML } from '../group/lightstick.js';
-import { createFigure, figureSVG, mixPoses, joints, REST } from '../dance/figure.js';
+import { createFigure, figureSVG, mixPoses, REST } from '../dance/figure.js';
 import { MOVES, MOVE_BY_ID, moveVariants, scorePose, segmentAngle, hipLean } from '../dance/moves.js';
 import { DanceGame, GRADES, COUNT_IN_BEATS, gradeForScore, poseAt } from '../dance/game.js';
-import {
-  poseSupport, startCamera, stopCamera, cameraErrorMessage, loadPoseModel, PoseTracker, drawSkeleton,
-} from '../dance/pose.js';
+import { poseSupport, drawSkeleton } from '../dance/pose.js';
+import { FAKE_POSE, newCam, releaseCam, readCamBody, cameraFlow } from '../dance/camera.js';
 import {
   allChoreos, getChoreo, selectedChoreo, choreoMoves, moveCount, createChoreo, mountChoreoEditor,
 } from '../dance/choreo.js';
 
 const params = new URLSearchParams(location.search);
-const FAKE_POSE = params.has('fakepose');
 const DEBUG = params.has('debug');
 
 const MIN_BPM = 90;
@@ -50,7 +48,7 @@ export default {
   title: 'Dance Practice 💃',
   mount(el) {
     // ----- Stav obrazovky -----
-    const cam = { stream: null, tracker: null, video: null, fake: null };
+    const cam = newCam();
     let loopId = null;
     let offBeat = null;
     let closed = false;
@@ -69,11 +67,7 @@ export default {
     }
 
     function releaseCamera() {
-      stopCamera(cam.stream, cam.video);
-      cam.stream = null;
-      cam.tracker = null;
-      cam.video = null;
-      cam.fake = null;
+      releaseCam(cam);
     }
 
     // =====================================================
@@ -210,75 +204,12 @@ export default {
 
     /** Pred prvým zapnutím kamery vysvetlí súkromie, potom kameru zapne a spustí `next`. */
     function withCamera(next) {
-      if (danceSettings().privacyOk) { openCamera(next); return; }
-      el.innerHTML = `
-        <section class="card privacy-card">
-          <div class="big-emoji" aria-hidden="true">📷🔒</div>
-          <h2>Kamera je len pre teba</h2>
-          <ul class="privacy-list">
-            <li>👀 Kamera ťa vidí <b>len tu v appke</b>, aby spoznala tvoje pohyby.</li>
-            <li>🏠 Obraz sa <b>nikam neposiela</b> a nikde sa neukladá.</li>
-            <li>📴 Keď odídeš z tanečnej sály, kamera sa sama vypne.</li>
-          </ul>
-          <p class="muted">Prehliadač sa ťa teraz opýta, či môže zapnúť kameru. Ťukni na <b>Povoliť</b>.</p>
-          <div class="row center">
-            <button class="btn" type="button" id="privacy-ok">Rozumiem, zapnúť kameru 📷</button>
-            <button class="btn btn-ghost" type="button" id="privacy-no">Radšej bez kamery 👆</button>
-          </div>
-        </section>`;
-      $('#privacy-ok').addEventListener('click', () => {
-        update((st) => { st.dance.privacyOk = true; });
-        openCamera(next);
+      cameraFlow(el, cam, {
+        isClosed: () => closed,
+        onReady: next,
+        onTap: () => showStage('tap'),
+        onBack: showMenu,
       });
-      $('#privacy-no').addEventListener('click', () => showStage('tap'));
-    }
-
-    async function openCamera(next) {
-      el.innerHTML = `
-        <section class="card loading-card">
-          <div class="spinner" aria-hidden="true"></div>
-          <p id="load-text">Zapínam kameru…</p>
-          <p class="hint">Prvýkrát sa sťahuje tanečný model (asi 15 MB), môže to chvíľu trvať.</p>
-        </section>`;
-      const video = document.createElement('video');
-      video.className = 'cam';
-      try {
-        if (FAKE_POSE) {
-          cam.fake = true;
-        } else {
-          cam.stream = await startCamera(video);
-          if (closed) { stopCamera(cam.stream, video); return; }
-          cam.video = video;
-          $('#load-text').textContent = 'Načítavam tanečný model… 💃';
-          const landmarker = await loadPoseModel();
-          if (closed) return;
-          cam.tracker = new PoseTracker(video, landmarker);
-        }
-        next();
-      } catch (err) {
-        console.error(err);
-        if (closed) return;
-        const isCamera = !cam.stream && !FAKE_POSE;
-        releaseCamera();
-        showProblem(isCamera ? cameraErrorMessage(err)
-          : 'Tanečný model sa nepodarilo spustiť na tomto zariadení' + (err && err.message ? ` (${err.message})` : '') + '.');
-      }
-    }
-
-    function showProblem(message) {
-      el.innerHTML = `
-        <section class="card privacy-card">
-          <div class="big-emoji" aria-hidden="true">🙈</div>
-          <h2>Kamera sa nezapla</h2>
-          <p>${esc(message)}</p>
-          <p class="muted">Nevadí, môžeš tancovať s panáčikom a ťukať do rytmu!</p>
-          <div class="row center">
-            <button class="btn btn-teal" type="button" id="p-tap">👆 Tancovať bez kamery</button>
-            <button class="btn btn-ghost" type="button" id="p-back">← Späť</button>
-          </div>
-        </section>`;
-      $('#p-tap').addEventListener('click', () => showStage('tap'));
-      $('#p-back').addEventListener('click', showMenu);
     }
 
     // =====================================================
@@ -324,12 +255,7 @@ export default {
 
     /** Aktuálne telo: z kamery, alebo pri ?fakepose z panáčika. */
     function readBody(fakePose) {
-      if (cam.tracker) {
-        cam.tracker.tick();
-        return cam.tracker.body;
-      }
-      if (cam.fake && fakePose) return noisy(joints(fakePose));
-      return null;
+      return readCamBody(cam, fakePose);
     }
 
     function drawCamSkeleton(canvas) {
@@ -712,13 +638,3 @@ export default {
     };
   },
 };
-
-/** Pri ?fakepose pridá malý šum, aby sa testovanie podobalo skutočnej kamere. */
-function noisy(body) {
-  const out = {};
-  for (const k of Object.keys(body)) {
-    const p = body[k];
-    out[k] = { u: p.u + (Math.random() - 0.5) * 0.08, v: p.v + (Math.random() - 0.5) * 0.08, vis: 0.95 };
-  }
-  return out;
-}

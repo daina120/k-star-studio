@@ -59,6 +59,8 @@ js/
   audio/pitch.js    mikrofón, detekcia výšky tónu, záznam
   vocal/melodies.js melódie a hodnotenie spevu
   vocal/effects.js  efekty, prehrávanie, uloženie WAV
+  dance/camera.js   spoločné zapnutie kamery (súkromie, načítanie, chyba)
+  show/rewards.js   ocenenia a photocards
   screens/          jednotlivé obrazovky (domov, beat lab, …)
 vendor/mediapipe/   MediaPipe tasks-vision 0.10.35 + model pose_landmarker_lite (Apache 2.0)
 ```
@@ -130,6 +132,21 @@ V `js/vocal/melodies.js` pridaj položku do `MELODIES`:
 
 MIDI 60 = c1 (stredné C), 62 = d1, 64 = e1, 65 = f1, 67 = g1, 69 = a1, 71 = h1, 72 = c2.
 Pre detský hlas je najpohodlnejší rozsah 60–72.
+
+## Comeback Show
+
+- **🎤 Vystúpenie:** vyberie choreografiu, beat a pódiový outfit (vlastné outfity členov alebo jeden
+  outfit a farba pre celú skupinu). Tancuje s kamerou alebo ťukaním. Na pódiu tancuje jej skupina,
+  svetlá sú vo farbe fandomu a publikum máva lightstickmi do rytmu (pri combe 5+ ešte divokejšie).
+  Na konci je **fan chant**: na obrazovke sa postupne objavia mená členov, skupiny a fandomu.
+- **Odmena:** fanúšikovia (dvakrát viac ako v Dance Practice), ocenenia a photocards.
+- **🃏 Photocards:** za každé vystúpenie 1 karta náhodného člena, za ⭐⭐⭐ dve. Karty sú bežné,
+  ✨ trblietavé alebo 🌟 špeciálne (lepšie vystúpenie = väčšia šanca). Karta si pamätá outfit
+  z vystúpenia. V zbierke sa dajú filtrovať podľa člena, ťuknutím sa karta zväčší a otočí.
+- **🏆 Ocenenia:** 🌱 Rookie of the Year (prvé vystúpenie), 🏅 Bonsang (⭐⭐), 🏆 Daesang (⭐⭐⭐
+  s aspoň 8 pohybmi), 💃 Best Performance (combo 10), 🎤 Best Vocal (melódia na 80 %),
+  💜 Fan's Choice (1 000 fanúšikov). Každé ocenenie pridá aj fanúšikov. Podmienky sú
+  v `AWARDS` v `js/show/rewards.js`.
 
 ## Ako pridať nový pohyb
 
@@ -208,4 +225,4 @@ Farby sa pridávajú do polí `HAIR_COLORS`, `SKIN_TONES`, `OUTFIT_COLORS`.
 - [x] Fáza 3 – Dance Practice MVP (čaká na vyskúšanie s kamerou na tablete)
 - [x] Fáza 4 – Choreo tvorca
 - [x] Fáza 5 – Vocal Studio (mikrofón ešte treba vyskúšať na tablete)
-- [ ] Fáza 6 – Comeback Show, ocenenia, photocards
+- [x] Fáza 6 – Comeback Show, ocenenia, photocards

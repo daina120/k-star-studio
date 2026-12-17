@@ -46,10 +46,19 @@ const DEFAULT_STATE = {
     guide: false,         // hrať melódiu aj počas spevu (so slúchadlami)
     best: {},             // najlepšia presnosť v % pre každú melódiu
   },
+  show: {
+    choreoId: 'default',  // choreografia na vystúpenie
+    beatStyle: '',        // '' = ako v Beat Labe
+    outfit: 'own',        // 'own' = vlastné outfity členov, inak id outfitu pre všetkých
+    outfitColor: '#ff6ec7',
+    count: 0,             // počet odohraných vystúpení
+    best: 0,
+  },
   // vlastné choreografie: { id, name, bars, moves: [id pohybu alebo null na každý takt], best }
   choreos: [],
-  photocards: [],         // fáza 6
-  awards: [],             // fáza 6
+  // photocard: { id, memberId, name, positions, avatar (kópia), theme, sticker, rarity, date, showNo }
+  photocards: [],
+  awards: [],             // { id, date }
 };
 
 // Kópia dát. structuredClone nie je v starších prehliadačoch (Chrome < 98),

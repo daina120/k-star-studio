@@ -15,19 +15,14 @@ import beatLabScreen from './screens/beatlab.js';
 import groupScreen from './screens/group.js';
 import danceScreen from './screens/dance.js';
 import vocalScreen from './screens/vocal.js';
-import { comingSoon } from './screens/placeholder.js';
+import showScreen from './screens/show.js';
 
 const ROUTES = {
   home: homeScreen,
   group: groupScreen,
   dance: danceScreen,
   vocal: vocalScreen,
-  show: comingSoon({
-    title: 'Comeback Show',
-    emoji: '🏆',
-    text: 'Veľké vystúpenie na pódiu, more lightstickov, ocenenia a photocards.',
-    phase: 6,
-  }),
+  show: showScreen,
   beats: beatLabScreen,
 };
 
