@@ -37,8 +37,10 @@ const DEFAULT_STATE = {
     bpm: 110,
     best: 0,              // najlepšie skóre
     plays: 0,
+    choreoId: 'default',  // ktorá choreografia sa tancuje
   },
-  choreos: [],            // fáza 4
+  // vlastné choreografie: { id, name, bars, moves: [id pohybu alebo null na každý takt], best }
+  choreos: [],
   photocards: [],         // fáza 6
   awards: [],             // fáza 6
 };

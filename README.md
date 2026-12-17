@@ -55,6 +55,7 @@ js/
   dance/moves.js    knižnica pohybov a porovnanie pózy
   dance/figure.js   panáčik, ktorý pohyby predvádza
   dance/game.js     tanečná hra: noty, hodnotenie, combo
+  dance/choreo.js   choreo tvorca: ukladanie choreografií a editor časovej osi
   screens/          jednotlivé obrazovky (domov, beat lab, …)
 vendor/mediapipe/   MediaPipe tasks-vision 0.10.35 + model pose_landmarker_lite (Apache 2.0)
 ```
@@ -81,6 +82,18 @@ sa automaticky zaradí do striedania.
 - **👆 Bez kamery:** panáčik tancuje a ťuká sa do rytmu (aj keď kamera alebo model nejde).
 - Rýchlosť 🐢 0.75× / 🎵 normálne / ⚡ 1.2×, tempo 90–130 BPM, kostra cez video sa dá vypnúť.
 - Pred prvým zapnutím kamery sa ukáže vysvetlenie, že obraz nikam neodchádza.
+
+### 🎬 Choreo tvorca
+
+V tanečnej sále je zoznam **Choreografie**. Zabudovaná *Prvá choreografia* sa dá len skopírovať (📋 Kópia),
+vlastné sa dajú upravovať (✏️) a zmazať.
+
+- Časová os má **8, 16 alebo 32 taktov**, na každom takte jedna karta pohybu. Prázdny takt = oddych.
+- Ovládanie ťukaním: ťukni na takt, potom na pohyb, takt sa vyplní a označí sa ďalší.
+- 🎲 doplní prázdne takty náhodne, 🧹 vyčistí všetko (treba ťuknúť 2×), ▶ Ukážka: panáčik celú
+  choreografiu zatancuje do beatu a na osi svieti aktuálny takt.
+- Pri skrátení dĺžky sa pohyby za koncom nestratia, po predĺžení sa vrátia.
+- Všetko sa hneď ukladá (`choreos` v `localStorage`). Rekord sa ráta pre každú choreografiu zvlášť.
 
 MediaPipe (`@mediapipe/tasks-vision` 0.10.35) a model `pose_landmarker_lite.task` sú v `vendor/mediapipe/`
 (asi 27 MB). Načítajú sa až pri otvorení tanečnej sály a potom fungujú aj offline. Verzia 0.10.35 je
@@ -165,6 +178,6 @@ Farby sa pridávajú do polí `HAIR_COLORS`, `SKIN_TONES`, `OUTFIT_COLORS`.
 - [x] Fáza 1 – kostra, štýl, PWA, domov s Kórejčinou na deň, ukladanie, beaty + tap tempo
 - [x] Fáza 2 – Moja skupina (avatary, fandom, lightstick)
 - [x] Fáza 3 – Dance Practice MVP (čaká na vyskúšanie s kamerou na tablete)
-- [ ] Fáza 4 – Choreo tvorca
+- [x] Fáza 4 – Choreo tvorca
 - [ ] Fáza 5 – Vocal Studio
 - [ ] Fáza 6 – Comeback Show, ocenenia, photocards

@@ -45,13 +45,15 @@ function gradeForTap(offset) {
 
 export class DanceGame {
   /**
-   * @param {string[]} moveIds – poradie pohybov
+   * @param {(string|null)[]} moveIds – pohyb na každý takt (null = prázdny takt)
    * @param {'camera'|'tap'} input – kamera alebo ťukanie do rytmu
    */
   constructor(moveIds, input = 'camera') {
     this.input = input;
-    this.notes = moveIds.filter((id) => MOVE_BY_ID[id]).map((id, i) => {
+    // prázdny takt (null) = oddych, karta tam nie je, ale čas plynie
+    this.notes = moveIds.map((id, i) => {
       const move = MOVE_BY_ID[id];
+      if (!move) return null;
       const hit = COUNT_IN_BEATS + i * NOTE_SPACING;
       const variants = moveVariants(move);
       return {
@@ -66,7 +68,7 @@ export class DanceGame {
         grade: null,
         score: 0,
       };
-    });
+    }).filter(Boolean);
     this.score = 0;
     this.combo = 0;
     this.maxCombo = 0;

@@ -3,6 +3,7 @@
 //
 // Pohľady: menu → (súkromie) → načítanie → pódium → výsledky
 //          menu → tréning jedného pohybu
+//          menu → choreo tvorca (js/dance/choreo.js)
 // Bez kamery (alebo keď model nejde): panáčik tancuje, ona ťuká do rytmu.
 //
 // Pre testovanie bez kamery: adresa s ?fakepose – "telo" sa vyrobí
@@ -15,10 +16,13 @@ import { beatEngine } from '../audio/beats.js';
 import { lightstickHTML } from '../group/lightstick.js';
 import { createFigure, figureSVG, mixPoses, joints, REST } from '../dance/figure.js';
 import { MOVES, MOVE_BY_ID, moveVariants, scorePose, segmentAngle, hipLean } from '../dance/moves.js';
-import { DanceGame, DEFAULT_CHOREO, GRADES, COUNT_IN_BEATS, gradeForScore, poseAt } from '../dance/game.js';
+import { DanceGame, GRADES, COUNT_IN_BEATS, gradeForScore, poseAt } from '../dance/game.js';
 import {
   poseSupport, startCamera, stopCamera, cameraErrorMessage, loadPoseModel, PoseTracker, drawSkeleton,
 } from '../dance/pose.js';
+import {
+  allChoreos, getChoreo, selectedChoreo, choreoMoves, moveCount, createChoreo, mountChoreoEditor,
+} from '../dance/choreo.js';
 
 const params = new URLSearchParams(location.search);
 const FAKE_POSE = params.has('fakepose');
@@ -50,10 +54,13 @@ export default {
     let loopId = null;
     let offBeat = null;
     let closed = false;
+    let editorCleanup = null;
 
     const $ = (sel) => el.querySelector(sel);
 
     function stopLoop() {
+      if (editorCleanup) editorCleanup();
+      editorCleanup = null;
       if (loopId) cancelAnimationFrame(loopId);
       loopId = null;
       if (offBeat) offBeat();
@@ -79,14 +86,16 @@ export default {
       const s = danceSettings();
       const support = FAKE_POSE ? { ok: true } : poseSupport();
       const bpm = clampBpm(getState().settings.bpm);
+      const current = selectedChoreo();
+      const playable = moveCount(current) > 0;
 
       el.innerHTML = `
         <div class="dance-menu">
+          <div class="stack">
           <section class="card stack dance-intro">
             <h2 class="section-title" style="margin:0">💃 Tanečná sála</h2>
             <p class="muted" style="margin:0">Postav sa 1,5 až 3 metre od tabletu, aby ťa kamera videla celú.
               Zhora padajú karty pohybov. Keď karta dopadne na čiaru, sprav pohyb do rytmu!</p>
-            ${s.best ? `<p class="best-line">🏅 Tvoje najlepšie skóre: <b>${formatNumber(s.best)}</b></p>` : ''}
             ${support.ok ? '' : `<p class="warn-box">📷 ${esc(support.reason)}<br>Zatiaľ môžeš tancovať s ťukaním do rytmu 👆</p>`}
 
             <div class="field">
@@ -100,11 +109,31 @@ export default {
               <input type="range" id="bpm" min="${MIN_BPM}" max="${MAX_BPM}" step="1" value="${bpm}" aria-label="Tempo v BPM">
             </label>
 
+            <p class="now-dancing">🎬 Tancuješ: <b>${esc(current.name)}</b> · ${moveCount(current)} pohybov</p>
+            ${playable ? '' : '<p class="warn-box">Táto choreografia je prázdna. Pridaj do nej pohyby ✏️</p>'}
             <div class="dance-actions">
-              <button class="btn" type="button" id="go-camera" ${support.ok ? '' : 'disabled'}>📷 Tancovať s kamerou</button>
-              <button class="btn btn-teal" type="button" id="go-tap">👆 Bez kamery</button>
+              <button class="btn" type="button" id="go-camera" ${support.ok && playable ? '' : 'disabled'}>📷 Tancovať s kamerou</button>
+              <button class="btn btn-teal" type="button" id="go-tap" ${playable ? '' : 'disabled'}>👆 Bez kamery</button>
             </div>
           </section>
+
+          <section class="card stack">
+            <h2 class="section-title" style="margin:0">🎬 Choreografie</h2>
+            <div class="choreo-list" id="choreo-list">
+              ${allChoreos().map((c) => `
+                <div class="choreo-row ${c.id === current.id ? 'current' : ''}">
+                  <button class="choreo-pick" type="button" data-pick="${c.id}" aria-pressed="${c.id === current.id}">
+                    <span class="choreo-name">${c.id === current.id ? '✅' : '🎵'} ${esc(c.name)}</span>
+                    <span class="choreo-meta">${moveCount(c)} pohybov · ${c.bars} taktov${(c.builtIn ? s.best : c.best) ? ` · 🏅 ${formatNumber(c.builtIn ? s.best : c.best)}` : ''}</span>
+                  </button>
+                  ${c.builtIn
+                    ? `<button class="btn btn-ghost btn-small" type="button" data-copy="${c.id}" title="Skopírovať a upraviť">📋 Kópia</button>`
+                    : `<button class="btn btn-ghost btn-small" type="button" data-edit="${c.id}" title="Upraviť">✏️ Upraviť</button>`}
+                </div>`).join('')}
+            </div>
+            <button class="btn" type="button" id="new-choreo">➕ Nová choreografia</button>
+          </section>
+          </div>
 
           <section class="card">
             <h2 class="section-title">🎯 Tréning pohybov</h2>
@@ -131,9 +160,47 @@ export default {
 
       $('#go-camera').addEventListener('click', () => withCamera(() => showStage('camera')));
       $('#go-tap').addEventListener('click', () => showStage('tap'));
+      $('#choreo-list').addEventListener('click', (e) => {
+        const pick = e.target.closest('[data-pick]');
+        const edit = e.target.closest('[data-edit]');
+        const copy = e.target.closest('[data-copy]');
+        if (pick) {
+          update((st) => { st.dance.choreoId = pick.dataset.pick; });
+          showMenu();
+        } else if (edit) {
+          showChoreoEditor(edit.dataset.edit);
+        } else if (copy) {
+          const id = createChoreo(getChoreo(copy.dataset.copy));
+          if (id) showChoreoEditor(id);
+        }
+      });
+      $('#new-choreo').addEventListener('click', () => {
+        const id = createChoreo();
+        if (id) showChoreoEditor(id);
+      });
       el.querySelector('.move-grid').addEventListener('click', (e) => {
         const b = e.target.closest('[data-move]');
         if (b) withCamera(() => showTraining(b.dataset.move));
+      });
+    }
+
+    // =====================================================
+    // CHOREO TVORCA
+    // =====================================================
+
+    function showChoreoEditor(id) {
+      stopLoop();
+      releaseCamera();
+      window.scrollTo(0, 0);
+      editorCleanup = mountChoreoEditor(el, {
+        choreoId: id,
+        onBack: showMenu,
+        onDance: (cid) => {
+          update((st) => { st.dance.choreoId = cid; });
+          stopLoop();
+          if (FAKE_POSE || poseSupport().ok) withCamera(() => showStage('camera'));
+          else showStage('tap');
+        },
       });
     }
 
@@ -330,7 +397,8 @@ export default {
       const lsEl = el.querySelector('.dance-ls');
 
       // karty v dráhe
-      const choreo = DEFAULT_CHOREO;
+      const current = selectedChoreo();
+      const choreo = choreoMoves(current);
       let game = null;
       let cards = [];
 
@@ -478,12 +546,17 @@ export default {
       const ratio = game.maxScore ? game.score / game.maxScore : 0;
       const stars = ratio >= 0.8 ? 3 : ratio >= 0.5 ? 2 : 1;
       const fans = 10 + Math.round(game.score / 100);
-      const prevBest = danceSettings().best;
+      // rekord sa ráta pre každú choreografiu zvlášť
+      const current = selectedChoreo();
+      const prevBest = current.builtIn ? danceSettings().best : (current.best || 0);
       const newBest = game.score > prevBest;
       addFans(fans);
       update((st) => {
         st.dance.plays = (st.dance.plays || 0) + 1;
-        if (newBest) st.dance.best = game.score;
+        if (!newBest) return;
+        if (current.builtIn) st.dance.best = game.score;
+        const c = st.choreos.find((x) => x.id === current.id);
+        if (c) c.best = game.score;
       });
       const input = game.input;
       const cheer = stars === 3 ? 'Si hviezda pódia! 🌟' : stars === 2 ? 'Super tanec! 💜' : 'Pekný začiatok! Skús ešte raz 💪';
@@ -492,6 +565,7 @@ export default {
         <section class="card results-card">
           <div class="stars" aria-label="${stars} z 3 hviezd">${'⭐'.repeat(stars)}${'<span class="star-off">⭐</span>'.repeat(3 - stars)}</div>
           <h2>${cheer}</h2>
+          <p class="muted" style="margin:0">🎬 ${esc(current.name)}</p>
           ${newBest ? '<p class="new-best">🏅 Nový rekord!</p>' : ''}
           <div class="result-score">${formatNumber(game.score)}</div>
           <div class="result-grid">

@@ -1205,3 +1205,113 @@ input[type="range"]::-moz-range-thumb {
   .note-fig { width: 40px; height: 48px; }
   .coach { width: 96px; height: 140px; }
 }
+
+/* =========================================================
+   Fáza 4 – Choreo tvorca
+   ========================================================= */
+
+.now-dancing { margin: 0; font-weight: 800; }
+.now-dancing b { color: var(--pink-soft); }
+
+.choreo-list { display: flex; flex-direction: column; gap: 8px; }
+.choreo-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: var(--radius-m);
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+}
+.choreo-row.current { border-color: var(--pink); background: rgba(255, 110, 199, 0.12); }
+.choreo-pick {
+  flex: 1;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 4px 10px;
+  border: none;
+  background: none;
+  text-align: left;
+}
+.choreo-name { font-weight: 900; font-size: 1.05rem; word-break: break-word; }
+.choreo-meta { font-size: 0.85rem; color: var(--text-dim); font-weight: 700; }
+
+.choreo-editor { display: grid; gap: 18px; }
+@media (min-width: 1000px) {
+  .choreo-editor { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+}
+.choreo-head { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.choreo-side { display: flex; flex-direction: column; gap: 18px; }
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 58vh;
+  overflow-y: auto;
+  padding: 4px;
+}
+@media (min-width: 640px) {
+  .timeline { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+.slot {
+  position: relative;
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 16px 2px 6px;
+  border-radius: var(--radius-s);
+  border: 2px dashed var(--card-border);
+  background: rgba(255, 255, 255, 0.03);
+  transition: transform 0.12s, border-color 0.2s, background 0.2s;
+}
+.slot:active { transform: scale(0.94); }
+.slot.bar-start::before {
+  /* každé 4 takty (jedna "fráza") jemná značka */
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 10%;
+  bottom: 10%;
+  width: 2px;
+  border-radius: 1px;
+  background: rgba(63, 243, 224, 0.5);
+}
+.slot.filled {
+  border-style: solid;
+  border-color: rgba(255, 110, 199, 0.5);
+  background: linear-gradient(135deg, rgba(255, 110, 199, 0.28), rgba(166, 107, 255, 0.28));
+}
+.slot.selected { border-color: var(--yellow); box-shadow: 0 0 16px rgba(255, 224, 102, 0.5); }
+.slot.playing { background: rgba(63, 243, 224, 0.35); border-color: var(--teal); transform: scale(1.05); }
+.slot-num { position: absolute; top: 3px; left: 7px; font-size: 0.75rem; font-weight: 900; color: var(--text-dim); }
+.slot-fig { width: 44px; height: 52px; }
+.slot-fig .fig line { stroke-width: 15; }
+.slot-name { font-size: 0.72rem; font-weight: 900; line-height: 1.1; text-align: center; word-break: break-word; }
+.slot-plus { font-size: 2rem; color: var(--text-dim); line-height: 1; }
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.palette .mini-fig { height: 76px; }
+.palette .move-name { font-size: 0.85rem; }
+
+.preview-stage {
+  height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: var(--radius-m);
+  background: radial-gradient(ellipse at 50% 110%, rgba(166, 107, 255, 0.4), transparent 65%), rgba(11, 6, 24, 0.6);
+  padding: 10px;
+}
+.preview-fig { flex: 1; width: 100%; min-height: 0; }
+.preview-stage .coach-name { font-size: 1.2rem; }
